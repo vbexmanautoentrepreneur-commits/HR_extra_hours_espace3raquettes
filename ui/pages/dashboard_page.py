@@ -18,9 +18,6 @@ class DashboardPage(QWidget):
         line.setFrameShape(QFrame.Shape.HLine)
         line.setStyleSheet(""" color: #D1D5DB; """)
         main_layout.addWidget(self.title)
-        #
-
-
         cards_layout = QGridLayout()
         self.card_employees = KpiCard("Employés", "0", "#0078D4")
         self.card_contracts = KpiCard("Contrats", "0", "#10B981")
@@ -55,6 +52,7 @@ class DashboardPage(QWidget):
         self.card_overtime.set_value(f"{total_overtime:.1f} h")
         self.card_average.set_value(f"{average:.1f} h")
         self.refresh_chart(employees)
+
 
     def refresh_stats(self):
         employees = self.employee_service.get_all()

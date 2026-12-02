@@ -1,11 +1,18 @@
 import sys
+
+from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication
 from ui.main_window import MainWindow
+from database.db import engine
+from database.models import Base
+from pathlib import Path
 
 def main():
+    Base.metadata.create_all(bind=engine)
     app = QApplication(sys.argv)
-
-
+    BASE_DIR = Path(__file__).resolve().parent
+    icon_path = BASE_DIR / "ui" / "icons" / "app.png"
+    app.setWindowIcon(QIcon(str(icon_path)))
     app.setStyleSheet("""
     /* Fenêtre principale */
     QMainWindow,
@@ -17,14 +24,7 @@ def main():
     /* Champs */
     QLineEdit,
     QComboBox,
-    QDateEdit,
-    QTimeEdit,
-    QSpinBox,
-    QDoubleSpinBox { background-color: white; color: #2C3E50; border: 1px solid #D0D7DE; border-radius: 5px; padding: 6px; }
-    QLineEdit:focus,
-    QComboBox:focus,
-    QDateEdit:focus,
-    QTimeEdit:focus { border: 2px solid #0078D4; }
+    QLineEdit:focus, QComboBox:focus, QDateEdit:focus,
     /* Menu gauche */
     QListWidget { background-color: white; border-right: 1px solid #E5E7EB; outline: none; font-size: 13px; }
     QListWidget::item { padding: 12px; }
@@ -55,6 +55,7 @@ def main():
     QFrame#kpiCard { background-color: white; border: 1px solid #E5E7EB; border-radius: 12px; padding: 15px; }
     QFrame#kpiCard:hover { border: 1px solid #0078D4; }
     """)
+
     window = MainWindow()
     window.show()
     sys.exit(app.exec())
