@@ -4,7 +4,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-APP_NAME = "HRManager"
+APP_NAME = "Espace_3_raquettes_manage_heures_supp"
 
 ICON_PATH = Path("assets/icons/hr.ico")
 MAIN_FILE = "../main.py"
