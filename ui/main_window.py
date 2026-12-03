@@ -1,5 +1,5 @@
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QListWidget, QStackedWidget, QStatusBar
+from PyQt6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QListWidget, QStackedWidget, QStatusBar, QMessageBox
 from ui.pages.dashboard_page import DashboardPage
 from ui.pages.employees_page import EmployeesPage
 from ui.pages.timesheets_page import TimesheetsPage
@@ -26,19 +26,14 @@ class MainWindow(QMainWindow):
         font-weight: bold;} """)
         # Connexion du signal aux méthodes refresh
         self.data_changed.connect(self.dashboard_page.refresh)
-
         if hasattr(self.employees_page, "refresh"):
             self.data_changed.connect(self.employees_page.refresh)
-
         # if hasattr(self.contracts_page, "refresh"):
         #     self.data_changed.connect(self.contracts_page.refresh)
-
         if hasattr(self.timesheets_page, "refresh"):
             self.data_changed.connect(self.timesheets_page.refresh)
-
         if hasattr(self.overtime_page, "refresh"):
             self.data_changed.connect(self.overtime_page.refresh)
-
         # if hasattr(self.leaves_page, "refresh"):
         #     self.data_changed.connect(self.leaves_page.refresh)
 
@@ -69,11 +64,29 @@ class MainWindow(QMainWindow):
         # Changement de page
         self.menu.currentRowChanged.connect(self.pages.setCurrentIndex)
         self.menu.currentRowChanged.connect(self.change_page)
+        self.dashboard_page.quit_requested.connect(
+            self.close_application
+        )
         # Assemblage
         main_layout.addWidget(self.menu, 1)
         main_layout.addWidget(self.pages, 4)
         # Page par défaut
         self.menu.setCurrentRow(0)
+
+    def closeEvent(self, event):
+        self.close_application()
+
+    def close_application(self):
+        reply = QMessageBox.question(
+            self,
+            "Quitter",
+            "Voulez-vous vraiment quitter l'application ?",
+            QMessageBox.StandardButton.Yes |
+            QMessageBox.StandardButton.No
+        )
+
+        if reply == QMessageBox.StandardButton.Yes:
+            self.close()
 
     def change_page(self, index):
         self.pages.setCurrentIndex(index)

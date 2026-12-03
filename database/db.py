@@ -2,7 +2,7 @@ from sqlalchemy import create_engine
 from sqlalchemy import event
 from sqlalchemy.orm import sessionmaker
 
-engine = create_engine("sqlite:///sporthours.db", echo=False)
+engine = create_engine("sqlite:///database_espace_3_raquettes_heures.db", echo=False)
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 

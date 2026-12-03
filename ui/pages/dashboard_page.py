@@ -1,12 +1,18 @@
-from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QGridLayout,QLabel,QFrame)
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QLabel, QFrame, QPushButton, QMessageBox, QFileDialog,
+                             QHBoxLayout)
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+
+from services.backup_service import BackupService
 from services.employee_service import EmployeeService
 from services.overtime_service import OvertimeService
 from ui.widgets.kpi_card import KpiCard
 
-class DashboardPage(QWidget):
+import shutil
 
+class DashboardPage(QWidget):
+    quit_requested = pyqtSignal()
     def __init__(self):
         super().__init__()
         self.employee_service = EmployeeService()
@@ -17,6 +23,7 @@ class DashboardPage(QWidget):
         line = QFrame()
         line.setFrameShape(QFrame.Shape.HLine)
         line.setStyleSheet(""" color: #D1D5DB; """)
+
         main_layout.addWidget(self.title)
         cards_layout = QGridLayout()
         self.card_employees = KpiCard("Employés", "0", "#0078D4")
@@ -34,8 +41,63 @@ class DashboardPage(QWidget):
         self.figure = Figure(figsize=(8, 4))
         self.canvas = FigureCanvasQTAgg(self.figure)
         main_layout.addWidget(self.canvas)
+        button_layout= QHBoxLayout()
+        self.btn_backup = QPushButton("💾 Sauvegarder la base")
+        self.btn_restore = QPushButton("🔄 Restaurer une sauvegarde")
+        self.btn_quit = QPushButton("❌ Quitter")
+        button_layout.addWidget(self.btn_backup)
+        button_layout.addWidget(self.btn_restore)
+        button_layout.addWidget(self.btn_quit)
+        main_layout.addLayout(button_layout)
+        self.btn_backup.clicked.connect(self.backup_database)
+        self.btn_restore.clicked.connect(self.restore_database)
+        self.btn_quit.clicked.connect( self.quit_requested.emit)
         self.setLayout(main_layout)
         self.refresh()
+        self.mystyle()
+
+    def mystyle(self):
+        self.btn_quit.setStyleSheet("""
+                                    QPushButton { background-color: #dc3545; color: white; border: none; border-radius: 8px; 
+                                                  padding: 8px 15px; font-size: 12pt; font-weight: bold; min-height: 35px; }
+                                    QPushButton:hover { background-color: #c82333; }
+                                    """)
+        self.btn_backup.setStyleSheet("""
+        QPushButton {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 15px;
+            font-size: 12pt;
+            font-weight: bold;
+            min-height: 35px;
+        }
+        QPushButton:hover {
+            background-color: #218838;
+        }
+        QPushButton:pressed {
+            background-color: #1e7e34;
+        }
+        """)
+        self.btn_restore.setStyleSheet("""
+        QPushButton {
+            background-color: #fd7e14;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 15px;
+            font-size: 12pt;
+            font-weight: bold;
+            min-height: 35px;
+        }
+        QPushButton:hover {
+            background-color: #e66a00;
+        }
+        QPushButton:pressed {
+            background-color: #cc5c00;
+        }
+        """)
 
 
     def refresh(self):
@@ -81,3 +143,19 @@ class DashboardPage(QWidget):
             ax.grid(axis="y", linestyle="--", alpha=0.3)
 
         self.canvas.draw()
+
+    def restore_database(self):
+        BackupService.create_backup()  # sécurité
+        filename, _ = QFileDialog.getOpenFileName(self, "Choisir une sauvegarde", "backups", "Base SQLite (*.db)")
+        if not filename:
+            return
+        reply = QMessageBox.question(self, "Confirmation", "La base actuelle va être remplacée. Continuer ?",
+                                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        if reply == QMessageBox.StandardButton.Yes:
+            shutil.copy2(filename, "database.db")
+            QMessageBox.information(self, "Restauration", "Sauvegarde restaurée.\nRedémarrez l'application.")
+
+    def backup_database(self):
+        BackupService.create_backup()
+
+        QMessageBox.information(self, "Sauvegarde", "Sauvegarde créée avec succès.")

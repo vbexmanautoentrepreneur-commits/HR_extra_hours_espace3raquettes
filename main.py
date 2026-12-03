@@ -6,6 +6,9 @@ from ui.main_window import MainWindow
 from database.db import engine
 from database.models import Base
 from pathlib import Path
+from services.backup_service import BackupService
+
+
 
 def main():
     Base.metadata.create_all(bind=engine)
@@ -62,4 +65,6 @@ def main():
 
 
 if __name__ == "__main__":
+    BackupService.create_backup()
+    BackupService.cleanup()
     main()
